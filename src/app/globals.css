@@ -1,0 +1,89 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 48 15% 94%;
+  --bg-alt: 46 14% 90%;
+  --fg: 220 14% 9%;
+  --fg-muted: 214 8% 38%;
+  --brass: 38 62% 46%;
+  --brass-soft: 38 65% 71%;
+  --slate: 211 22% 44%;
+  --line: 220 10% 82%;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.dark {
+  --bg: 216 22% 7%;
+  --bg-alt: 218 22% 10%;
+  --fg: 46 20% 93%;
+  --fg-muted: 220 10% 62%;
+  --brass: 38 68% 58%;
+  --brass-soft: 38 60% 30%;
+  --slate: 211 30% 65%;
+  --line: 220 15% 20%;
+}
+
+* {
+  border-color: hsl(var(--line));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: hsl(var(--bg));
+  color: hsl(var(--fg));
+  font-family: var(--font-body);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  background-color: hsl(var(--brass) / 0.25);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: hsl(var(--brass));
+}
+
+.container-content {
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  outline: 2px solid hsl(var(--brass));
+  outline-offset: 3px;
+  border-radius: 2px;
+}

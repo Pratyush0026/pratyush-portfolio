@@ -1,0 +1,42 @@
+{
+  "name": "pratyush-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node --dns-result-order=ipv4first ./node_modules/next/dist/bin/next dev",
+    "build": "node --dns-result-order=ipv4first ./node_modules/next/dist/bin/next build",
+    "start": "node --dns-result-order=ipv4first ./node_modules/next/dist/bin/next start",
+    "lint": "next lint",
+    "seed": "node --dns-result-order=ipv4first ./node_modules/tsx/dist/cli.mjs scripts/seed.ts"
+  },
+  "dependencies": {
+    "next": "14.2.35",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "mongoose": "^8.5.2",
+    "next-auth": "^4.24.7",
+    "bcryptjs": "^2.4.3",
+    "zod": "^3.23.8",
+    "next-themes": "^0.3.0",
+    "framer-motion": "^11.5.4",
+    "lucide-react": "^0.441.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.5.2",
+    "sonner": "^1.5.0",
+    "cmdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "@types/node": "^20.14.15",
+    "@types/react": "^18.3.4",
+    "@types/react-dom": "^18.3.0",
+    "@types/bcryptjs": "^2.4.6",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.41",
+    "tailwindcss": "^3.4.10",
+    "tsx": "^4.19.0",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "14.2.15",
+    "dotenv": "^16.4.5"
+  }
+}
