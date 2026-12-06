@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { toast } from "sonner";
-import { Loader2, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { VIEWPORT, rise, stagger } from "@/components/ui/reveal";
 import { Button } from "@/components/ui/button";
@@ -14,59 +13,36 @@ interface ContactProps {
   email: string;
 }
 
+interface Draft {
+  name: string;
+  subject: string;
+  message: string;
+}
+
+const INPUT_CLASS =
+  "focus-ring w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm outline-none";
+
+function buildLinks(to: string, { name, subject, message }: Draft) {
+  const su = subject.trim() || `Hello from ${name.trim() || "your portfolio"}`;
+  const body = name.trim() ? `${message}\n\n— ${name.trim()}` : message;
+  const q = encodeURIComponent;
+
+  return {
+    gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${q(to)}&su=${q(su)}&body=${q(body)}`,
+    mailto: `mailto:${to}?subject=${q(su)}&body=${q(body)}`,
+  };
+}
+
 export function Contact({ title, subtitle, email }: ContactProps) {
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [draft, setDraft] = useState<Draft>({ name: "", subject: "", message: "" });
+  const links = buildLinks(email, draft);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const update = (field: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setDraft((current) => ({ ...current, [field]: e.target.value }));
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const formEl = e.currentTarget;
-    setStatus("loading");
-    setErrors({});
-
-    const toastId = toast.loading("Sending your message…");
-
-    const form = new FormData(formEl);
-    const payload = {
-      name: form.get("name"),
-      email: form.get("email"),
-      subject: form.get("subject"),
-      message: form.get("message"),
-    };
-
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        if (data?.fieldErrors) setErrors(data.fieldErrors);
-        setStatus("error");
-        toast.error("Message not sent", {
-          id: toastId,
-          description: data?.message || "Please check the highlighted fields and try again.",
-        });
-        return;
-      }
-
-      setStatus("success");
-      toast.success("Message sent", {
-        id: toastId,
-        description: "Thanks for reaching out. I read every message and will reply soon.",
-        duration: 6000,
-      });
-      formEl.reset();
-    } catch (err) {
-      console.error("[contact] submit error:", err);
-      setStatus("error");
-      toast.error("Something went wrong", {
-        id: toastId,
-        description: `Please try again, or email me directly at ${email}.`,
-      });
-    }
+    window.open(links.gmail, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -104,34 +80,24 @@ export function Contact({ title, subtitle, email }: ContactProps) {
                 id="name"
                 name="name"
                 required
-                className="focus-ring w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm outline-none"
+                value={draft.name}
+                onChange={update("name")}
+                className={INPUT_CLASS}
               />
-              {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
             </div>
             <div>
-              <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-fg-muted">
-                Email
+              <label htmlFor="subject" className="mb-1.5 block text-xs font-medium text-fg-muted">
+                Subject
               </label>
               <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                className="focus-ring w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm outline-none"
+                id="subject"
+                name="subject"
+                placeholder="Let's work together"
+                value={draft.subject}
+                onChange={update("subject")}
+                className={INPUT_CLASS}
               />
-              {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
             </div>
-          </motion.div>
-
-          <motion.div variants={rise}>
-            <label htmlFor="subject" className="mb-1.5 block text-xs font-medium text-fg-muted">
-              Subject
-            </label>
-            <input
-              id="subject"
-              name="subject"
-              className="focus-ring w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm outline-none"
-            />
           </motion.div>
 
           <motion.div variants={rise}>
@@ -143,23 +109,22 @@ export function Contact({ title, subtitle, email }: ContactProps) {
               name="message"
               required
               rows={5}
-              className="focus-ring w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm outline-none"
+              value={draft.message}
+              onChange={update("message")}
+              className={INPUT_CLASS}
             />
-            {errors.message && <p className="mt-1 text-xs text-red-500">{errors.message}</p>}
           </motion.div>
 
-          <motion.div variants={rise}>
-            <Button type="submit" disabled={status === "loading"}>
-              {status === "loading" ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" /> Sending…
-                </>
-              ) : (
-                <>
-                  Send message <Send size={14} />
-                </>
-              )}
+          <motion.div variants={rise} className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Button type="submit">
+              Write in Gmail <Send size={14} />
             </Button>
+            <a
+              href={links.mailto}
+              className="focus-ring link-underline pb-0.5 text-sm text-fg-muted hover:text-fg"
+            >
+              or use your own mail app
+            </a>
           </motion.div>
         </motion.form>
       </div>
