@@ -1,5 +1,5 @@
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Reveal } from "@/components/ui/reveal";
+import { Stagger, StaggerItem } from "@/components/ui/reveal";
 import { formatDateRange } from "@/lib/utils";
 
 interface EducationItem {
@@ -26,13 +26,14 @@ export function Education({ items, title, subtitle }: EducationProps) {
   return (
     <section id="education" className="py-20 sm:py-28 border-t border-line">
       <div className="container-content">
-        <Reveal>
-          <SectionHeading eyebrow="07 — Education" title={title} subtitle={subtitle} />
-        </Reveal>
+        <SectionHeading eyebrow="07 — Education" title={title} subtitle={subtitle} />
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-3">
+        <Stagger gap={0.12} className="mt-14 grid gap-6 sm:grid-cols-3">
           {items.map((item) => (
-            <Reveal key={item._id} className="rounded-xl border border-line p-5">
+            <StaggerItem
+              key={item._id}
+              className="rounded-xl border border-line p-5 transition-[border-color,box-shadow] duration-300 hover:border-brass/50 hover:shadow-lg hover:shadow-brass/5"
+            >
               <p className="font-mono text-xs text-fg-muted">
                 {formatDateRange(item.startDate, item.endDate)}
               </p>
@@ -48,9 +49,9 @@ export function Education({ items, title, subtitle }: EducationProps) {
               {item.description && (
                 <p className="mt-3 text-sm text-fg-muted">{item.description}</p>
               )}
-            </Reveal>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </div>
     </section>
   );

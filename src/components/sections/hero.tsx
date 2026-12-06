@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Github, Linkedin, Mail, type LucideIcon } from "lucide-react";
 import { LinkButton } from "@/components/ui/link-button";
 import { DayLog } from "@/components/sections/day-log";
+import { HeroBackdrop } from "@/components/sections/hero-backdrop";
 import { cn } from "@/lib/utils";
 
 const FOCUS_AREAS = ["Agentic AI", "LLM apps", "RAG", "MERN & MEAN"];
@@ -43,11 +44,7 @@ export function Hero({ profile, currentRole, nowBuilding, socialLinks }: HeroPro
 
   return (
     <section className="relative overflow-hidden pt-14 pb-20 sm:pt-20 sm:pb-28">
-      <div aria-hidden className="hero-grid pointer-events-none absolute inset-0" />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 right-[-10%] h-[520px] w-[520px] animate-drift rounded-full bg-brass/20 blur-[120px]"
-      />
+      <HeroBackdrop />
 
       <div className="container-content relative grid gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div>

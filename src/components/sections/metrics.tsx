@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animate, useInView, useReducedMotion } from "framer-motion";
+import { animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { EASE_OUT, Stagger, StaggerItem } from "@/components/ui/reveal";
 
 interface MetricsProps {
   metrics: { label: string; value: string }[];
@@ -12,18 +13,24 @@ export function Metrics({ metrics }: MetricsProps) {
 
   return (
     <section className="border-b border-line">
-      <div className="container-content grid grid-cols-2 gap-8 py-12 sm:grid-cols-4">
+      <Stagger gap={0.1} className="container-content grid grid-cols-2 gap-8 py-12 sm:grid-cols-4">
         {metrics.map((metric) => (
-          <div key={metric.label}>
+          <StaggerItem key={metric.label}>
             <p className="font-display text-4xl font-medium text-fg sm:text-5xl">
               <CountUp value={metric.value} />
             </p>
-            <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-fg-muted">
+            <motion.span
+              aria-hidden
+              variants={{ hidden: { scaleX: 0 }, visible: { scaleX: 1 } }}
+              transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.3 }}
+              className="mt-3 block h-px w-10 origin-left bg-brass"
+            />
+            <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-fg-muted">
               {metric.label}
             </p>
-          </div>
+          </StaggerItem>
         ))}
-      </div>
+      </Stagger>
     </section>
   );
 }

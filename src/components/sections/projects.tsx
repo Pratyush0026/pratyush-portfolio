@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Reveal } from "@/components/ui/reveal";
+import { Reveal, VIEWPORT, rise, stagger } from "@/components/ui/reveal";
 import { ProjectCard, type ProjectSummary } from "@/components/sections/project-card";
 import { cn } from "@/lib/utils";
 
@@ -26,36 +27,56 @@ export function Projects({ projects, title, subtitle }: ProjectsProps) {
   return (
     <section id="projects" className="border-t border-line py-20 sm:py-28">
       <div className="container-content">
-        <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading eyebrow="02 — Work" title={title} subtitle={subtitle} />
 
           {categories.length > 2 && (
-            <div className="flex flex-wrap gap-2">
+            <Reveal delay={0.3} className="flex flex-wrap gap-2">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActive(cat)}
+                  aria-pressed={active === cat}
                   className={cn(
-                    "focus-ring rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
-                    active === cat
-                      ? "border-brass bg-brass/10 text-brass"
-                      : "border-line text-fg-muted hover:text-fg"
+                    "focus-ring relative rounded-full border border-line px-3.5 py-1.5 text-xs font-medium transition-colors",
+                    active === cat ? "text-brass" : "text-fg-muted hover:text-fg"
                   )}
                 >
-                  {cat}
+                  {active === cat && (
+                    <motion.span
+                      layoutId="project-filter"
+                      transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+                      className="absolute -inset-px rounded-full border border-brass bg-brass/10"
+                    />
+                  )}
+                  <span className="relative">{cat}</span>
                 </button>
               ))}
-            </div>
-          )}
-        </Reveal>
-
-        <ul className="mt-10 divide-y divide-line border-t border-line">
-          {filtered.map((project, i) => (
-            <Reveal key={project._id} as="li">
-              <ProjectCard project={project} index={i} />
             </Reveal>
-          ))}
-        </ul>
+          )}
+        </div>
+
+        <motion.ul
+          variants={stagger(0.12)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT}
+          className="mt-10 border-t border-line"
+        >
+          <AnimatePresence mode="popLayout">
+            {filtered.map((project, i) => (
+              <motion.li
+                key={project._id}
+                layout
+                variants={rise}
+                exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.25 } }}
+                className="border-b border-line last:border-b-0"
+              >
+                <ProjectCard project={project} index={i} />
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </motion.ul>
       </div>
     </section>
   );

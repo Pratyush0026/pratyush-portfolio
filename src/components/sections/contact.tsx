@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Loader2, Send } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Reveal } from "@/components/ui/reveal";
+import { VIEWPORT, rise, stagger } from "@/components/ui/reveal";
 import { Button } from "@/components/ui/button";
 
 interface ContactProps {
@@ -71,18 +72,30 @@ export function Contact({ title, subtitle, email }: ContactProps) {
   return (
     <section id="contact" className="py-20 sm:py-28 border-t border-line">
       <div className="container-content grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-        <Reveal>
+        <div>
           <SectionHeading eyebrow="08 — Contact" title={title} subtitle={subtitle} />
-          <a
+          <motion.a
             href={`mailto:${email}`}
-            className="focus-ring mt-6 inline-block font-mono text-sm text-brass hover:underline"
+            variants={rise}
+            custom={0.4}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT}
+            className="focus-ring link-underline mt-6 inline-block pb-0.5 font-mono text-sm text-brass"
           >
             {email}
-          </a>
-        </Reveal>
+          </motion.a>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid gap-5 sm:grid-cols-2">
+        <motion.form
+          onSubmit={handleSubmit}
+          variants={stagger(0.1, 0.15)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT}
+          className="space-y-5"
+        >
+          <motion.div variants={rise} className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="name" className="mb-1.5 block text-xs font-medium text-fg-muted">
                 Name
@@ -108,9 +121,9 @@ export function Contact({ title, subtitle, email }: ContactProps) {
               />
               {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
             </div>
-          </div>
+          </motion.div>
 
-          <div>
+          <motion.div variants={rise}>
             <label htmlFor="subject" className="mb-1.5 block text-xs font-medium text-fg-muted">
               Subject
             </label>
@@ -119,9 +132,9 @@ export function Contact({ title, subtitle, email }: ContactProps) {
               name="subject"
               className="focus-ring w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm outline-none"
             />
-          </div>
+          </motion.div>
 
-          <div>
+          <motion.div variants={rise}>
             <label htmlFor="message" className="mb-1.5 block text-xs font-medium text-fg-muted">
               Message
             </label>
@@ -133,20 +146,22 @@ export function Contact({ title, subtitle, email }: ContactProps) {
               className="focus-ring w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm outline-none"
             />
             {errors.message && <p className="mt-1 text-xs text-red-500">{errors.message}</p>}
-          </div>
+          </motion.div>
 
-          <Button type="submit" disabled={status === "loading"}>
-            {status === "loading" ? (
-              <>
-                <Loader2 size={14} className="animate-spin" /> Sending…
-              </>
-            ) : (
-              <>
-                Send message <Send size={14} />
-              </>
-            )}
-          </Button>
-        </form>
+          <motion.div variants={rise}>
+            <Button type="submit" disabled={status === "loading"}>
+              {status === "loading" ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" /> Sending…
+                </>
+              ) : (
+                <>
+                  Send message <Send size={14} />
+                </>
+              )}
+            </Button>
+          </motion.div>
+        </motion.form>
       </div>
     </section>
   );

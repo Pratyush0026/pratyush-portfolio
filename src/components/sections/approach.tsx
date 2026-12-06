@@ -1,5 +1,6 @@
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
+import { ScrollLine } from "@/components/ui/scroll-line";
 
 const STEPS = [
   {
@@ -33,27 +34,34 @@ export function Approach({ title, subtitle }: ApproachProps) {
   return (
     <section id="approach" className="border-t border-line py-20 sm:py-28">
       <div className="container-content grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-        <Reveal>
+        <div className="lg:sticky lg:top-24 lg:self-start">
           <SectionHeading eyebrow="03 — How I work" title={title} subtitle={subtitle} />
-        </Reveal>
+        </div>
 
-        <ol className="divide-y divide-line border-y border-line">
-          {STEPS.map((item, i) => (
-            <Reveal
-              key={item.title}
-              as="li"
-              className="group grid gap-3 py-8 sm:grid-cols-[64px_1fr]"
-            >
-              <span className="font-mono text-sm text-brass">{String(i + 1).padStart(2, "0")}</span>
-              <div>
-                <h3 className="font-display text-2xl font-medium text-fg transition-transform duration-300 group-hover:translate-x-1">
-                  {item.title}
-                </h3>
-                <p className="mt-2 max-w-xl leading-relaxed text-fg-muted">{item.body}</p>
-              </div>
-            </Reveal>
-          ))}
-        </ol>
+        <div className="relative sm:pl-10">
+          <ScrollLine className="inset-y-0 left-0 hidden sm:block" />
+          <ol className="divide-y divide-line border-y border-line">
+            {STEPS.map((item, i) => (
+              <Reveal
+                key={item.title}
+                as="li"
+                className="group relative grid gap-3 py-8 sm:grid-cols-[64px_1fr]"
+              >
+                <span
+                  aria-hidden
+                  className="absolute -left-10 top-10 hidden h-2 w-2 -translate-x-1/2 rounded-full border border-brass bg-bg transition-colors duration-300 group-hover:bg-brass sm:block"
+                />
+                <span className="font-mono text-sm text-brass">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3 className="font-display text-2xl font-medium text-fg transition-transform duration-300 group-hover:translate-x-1">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 max-w-xl leading-relaxed text-fg-muted">{item.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

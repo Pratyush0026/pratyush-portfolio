@@ -15,7 +15,7 @@ export function LinkButton({
   return (
     <Link
       className={cn(
-        "focus-ring inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200",
+        "focus-ring inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 active:scale-[0.97]",
         size === "md" ? "px-5 py-2.5 text-sm" : "px-3.5 py-1.5 text-xs",
         variant === "primary" && "bg-fg text-bg hover:opacity-85",
         variant === "secondary" && "border border-line text-fg hover:border-brass hover:text-brass",

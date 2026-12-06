@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { AuthProvider } from "@/components/providers/session-provider";
+import { MotionProvider } from "@/components/providers/motion-provider";
 import { Toaster } from "sonner";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -60,9 +61,11 @@ export default async function RootLayout({
       <body className="font-body antialiased">
         <AuthProvider>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange={false}>
-          <Navbar profile={profile as unknown as { name: string; resumeUrl?: string; availability?: string; availabilityMessage?: string } | null} />
-          <main>{children}</main>
-          <Footer profile={profile as unknown as { name: string; email: string; resumeUrl?: string } | null} socialLinks={socialLinks} />
+          <MotionProvider>
+            <Navbar profile={profile as unknown as { name: string; resumeUrl?: string; availability?: string; availabilityMessage?: string } | null} />
+            <main>{children}</main>
+            <Footer profile={profile as unknown as { name: string; email: string; resumeUrl?: string } | null} socialLinks={socialLinks} />
+          </MotionProvider>
           <Toaster position="bottom-right" theme="system" richColors />
         </ThemeProvider>
         </AuthProvider>

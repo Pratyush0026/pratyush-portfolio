@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ interface NavbarProps {
 export function Navbar({ profile }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const activeSection = useActiveSection();
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
@@ -59,16 +61,30 @@ export function Navbar({ profile }: NavbarProps) {
           <span className="text-brass">.</span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-7">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="focus-ring text-sm text-fg-muted hover:text-fg transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
+        <nav className="hidden lg:flex items-center gap-1">
+          {NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.href.slice(2);
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "location" : undefined}
+                className={cn(
+                  "focus-ring relative rounded-full px-3.5 py-1.5 text-sm transition-colors",
+                  isActive ? "text-fg" : "text-fg-muted hover:text-fg"
+                )}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+                    className="absolute inset-0 rounded-full bg-fg/[0.06]"
+                  />
+                )}
+                <span className="relative">{link.label}</span>
+              </a>
+            );
+          })}
         </nav>
 
         <div className="hidden lg:flex items-center gap-4">
@@ -113,35 +129,74 @@ export function Navbar({ profile }: NavbarProps) {
         </button>
       </div>
 
-      {open && (
-        <div className="lg:hidden border-t border-line bg-bg">
-          <nav className="container-content flex flex-col py-4">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="focus-ring py-3 text-sm text-fg-muted hover:text-fg border-b border-line last:border-none"
-              >
-                {link.label}
-              </a>
-            ))}
-            <div className="flex items-center justify-between pt-4">
-              <ThemeToggle />
-              {profile?.resumeUrl && (
-                <a
-                  href={profile.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus-ring inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg"
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:hidden overflow-hidden border-t border-line bg-bg"
+          >
+            <nav className="container-content flex flex-col py-4">
+              {NAV_LINKS.map((link, i) => (
+                <motion.a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.05 + i * 0.04 }}
+                  className="focus-ring py-3 text-sm text-fg-muted hover:text-fg border-b border-line last:border-none"
                 >
-                  Resume <ArrowUpRight size={14} />
-                </a>
-              )}
-            </div>
-          </nav>
-        </div>
-      )}
+                  {link.label}
+                </motion.a>
+              ))}
+              <div className="flex items-center justify-between pt-4">
+                <ThemeToggle />
+                {profile?.resumeUrl && (
+                  <a
+                    href={profile.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg"
+                  >
+                    Resume <ArrowUpRight size={14} />
+                  </a>
+                )}
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
+}
+
+function useActiveSection() {
+  const pathname = usePathname();
+  const [active, setActive] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActive(null);
+    const sections = NAV_LINKS.map((link) => document.getElementById(link.href.slice(2))).filter(
+      (el): el is HTMLElement => el !== null
+    );
+    if (!sections.length) return;
+
+    // A thin band across the middle of the viewport decides which section is "current".
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id;
+          setActive((current) => (entry.isIntersecting ? id : current === id ? null : current));
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  return active;
 }

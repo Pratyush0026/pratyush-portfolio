@@ -97,24 +97,21 @@ body {
   mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, black 25%, transparent 75%);
 }
 
-/* Scroll reveal without JS: unsupported browsers and reduced-motion users just see the content. */
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.hero-grid-accent {
+  background-image:
+    linear-gradient(to right, hsl(var(--brass) / 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--brass) / 0.45) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 1px;
 }

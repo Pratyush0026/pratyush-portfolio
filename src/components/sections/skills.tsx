@@ -1,5 +1,5 @@
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Reveal } from "@/components/ui/reveal";
+import { Stagger, StaggerItem } from "@/components/ui/reveal";
 import { cn } from "@/lib/utils";
 
 interface SkillItem {
@@ -27,30 +27,31 @@ export function Skills({ items, title, subtitle }: SkillsProps) {
   return (
     <section id="skills" className="py-20 sm:py-28 border-t border-line">
       <div className="container-content">
-        <Reveal>
-          <SectionHeading eyebrow="05 — Skills" title={title} subtitle={subtitle} />
-        </Reveal>
+        <SectionHeading eyebrow="05 — Skills" title={title} subtitle={subtitle} />
 
         <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {Object.entries(grouped).map(([category, skills]) => (
-            <Reveal key={category}>
-              <p className="eyebrow mb-4">{category}</p>
+            <Stagger key={category} gap={0.04} delay={0.1}>
+              <StaggerItem>
+                <p className="eyebrow mb-4">{category}</p>
+              </StaggerItem>
               <div className="flex flex-wrap gap-2">
                 {skills.map((skill) => (
-                  <span
-                    key={skill._id}
-                    className={cn(
-                      "inline-flex items-center rounded-full border px-3 py-1.5 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brass/60 hover:text-fg",
-                      skill.featured
-                        ? "border-brass/40 bg-brass/10 text-fg"
-                        : "border-line text-fg-muted"
-                    )}
-                  >
-                    {skill.name}
-                  </span>
+                  <StaggerItem key={skill._id} effect="pop">
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-full border px-3 py-1.5 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brass/60 hover:text-fg",
+                        skill.featured
+                          ? "border-brass/40 bg-brass/10 text-fg"
+                          : "border-line text-fg-muted"
+                      )}
+                    >
+                      {skill.name}
+                    </span>
+                  </StaggerItem>
                 ))}
               </div>
-            </Reveal>
+            </Stagger>
           ))}
         </div>
       </div>
