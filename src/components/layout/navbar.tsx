@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
@@ -31,6 +31,8 @@ export function Navbar({ profile }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const activeSection = useActiveSection();
+  const reduceMotion = useReducedMotion();
+  const pendingSection = useRef<string | null>(null);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
@@ -42,6 +44,24 @@ export function Navbar({ profile }: NavbarProps) {
   }, []);
 
   const firstName = profile?.name?.split(" ")[0] ?? "Portfolio";
+
+  // Collapsing the menu shifts the page, which cancels a scroll already in flight,
+  // so close first and scroll once the exit animation is done.
+  function handleMobileLink(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    const id = href.slice(2);
+    if (!document.getElementById(id)) return;
+    event.preventDefault();
+    pendingSection.current = id;
+    setOpen(false);
+  }
+
+  function scrollToPendingSection() {
+    const id = pendingSection.current;
+    pendingSection.current = null;
+    if (!id) return;
+    document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    window.history.pushState(null, "", `#${id}`);
+  }
 
   return (
     <header
@@ -129,7 +149,7 @@ export function Navbar({ profile }: NavbarProps) {
         </button>
       </div>
 
-      <AnimatePresence initial={false}>
+      <AnimatePresence initial={false} onExitComplete={scrollToPendingSection}>
         {open && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
@@ -143,7 +163,7 @@ export function Navbar({ profile }: NavbarProps) {
                 <motion.a
                   key={link.href}
                   href={link.href}
-                  onClick={() => setOpen(false)}
+                  onClick={(event) => handleMobileLink(event, link.href)}
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.05 + i * 0.04 }}

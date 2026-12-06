@@ -56,7 +56,7 @@ export const profile = {
   philosophy:
     "Product first, code second. I ship a small working version fast, then make it secure and easy to maintain. AI handles the messy text; anything that has to be right lives in tested code.",
   availabilityMessage: "Open to full-stack AI engineering roles",
-  profileImage: "/images/pratyush.jpg",
+  profileImage: "/images/pratyush-portrait.png",
   resumeUrl: "/Pratyush_Narayan_Resume.pdf",
   metrics: [
     { label: "Products helped ship", value: "12+" },
