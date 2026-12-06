@@ -43,6 +43,13 @@ export default async function AdminAchievementsPage() {
           </div>
         </div>
         <div>
+          <label className={labelClass}>Type</label>
+          <select name="kind" defaultValue="award" className={inputClass}>
+            <option value="award">Award</option>
+            <option value="letter">Letter (recommendation, completion)</option>
+          </select>
+        </div>
+        <div>
           <label className={labelClass}>Description</label>
           <textarea name="description" rows={2} className={inputClass} />
         </div>

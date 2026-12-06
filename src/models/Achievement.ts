@@ -1,6 +1,9 @@
 import { Schema, model, models, type Document } from "mongoose";
 
+export type AchievementKind = "award" | "letter";
+
 export interface IAchievement extends Document {
+  kind: AchievementKind;
   title: string;
   organization: string;
   date?: string;
@@ -12,6 +15,7 @@ export interface IAchievement extends Document {
 
 const AchievementSchema = new Schema<IAchievement>(
   {
+    kind: { type: String, enum: ["award", "letter"], default: "award" },
     title: { type: String, required: true },
     organization: { type: String, required: true },
     date: { type: String },

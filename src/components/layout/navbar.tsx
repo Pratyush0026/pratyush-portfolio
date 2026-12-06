@@ -1,18 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
 import Link from "next/link";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { href: "#about", label: "About" },
-  { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Projects" },
-  { href: "#skills", label: "Skills" },
-  { href: "#achievements", label: "Achievements" },
-  { href: "#contact", label: "Contact" },
+  { href: "/#projects", label: "Work" },
+  { href: "/#approach", label: "Process" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#skills", label: "Stack" },
+  { href: "/#about", label: "About" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 const AVAILABILITY_DOT: Record<string, string> = {
@@ -28,6 +29,8 @@ interface NavbarProps {
 export function Navbar({ profile }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -41,10 +44,15 @@ export function Navbar({ profile }: NavbarProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 transition-all duration-300",
+        "sticky top-0 z-50 transition-colors duration-300",
         scrolled ? "backdrop-blur-md bg-bg/85 border-b border-line" : "bg-transparent"
       )}
     >
+      <motion.div
+        aria-hidden
+        style={{ scaleX: progress }}
+        className="absolute inset-x-0 bottom-0 h-px origin-left bg-brass"
+      />
       <div className="container-content flex h-16 items-center justify-between">
         <Link href="/" className="focus-ring font-display text-lg font-medium tracking-tight">
           {firstName}
@@ -87,7 +95,7 @@ export function Navbar({ profile }: NavbarProps) {
             </a>
           ) : (
             <a
-              href="#contact"
+              href="/#contact"
               className="focus-ring inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg hover:opacity-85 transition-opacity"
             >
               Let&apos;s talk

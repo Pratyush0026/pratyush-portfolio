@@ -2,12 +2,21 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Award, BadgeCheck, X, ExternalLink } from "lucide-react";
+import { Award, BadgeCheck, FileText, X, ExternalLink, Maximize2, type LucideIcon } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Reveal } from "@/components/ui/reveal";
+
+type EntryKind = "award" | "letter" | "certification";
+
+const KIND_META: Record<EntryKind, { label: string; icon: LucideIcon }> = {
+  award: { label: "Award", icon: Award },
+  letter: { label: "Letter", icon: FileText },
+  certification: { label: "Certification", icon: BadgeCheck },
+};
 
 interface GalleryEntry {
   _id: string;
-  kind: "achievement" | "certification";
+  kind: EntryKind;
   title: string;
   subtitle: string;
   date?: string;
@@ -19,6 +28,7 @@ interface GalleryEntry {
 interface AchievementsGalleryProps {
   achievements: {
     _id: string;
+    kind?: "award" | "letter";
     title: string;
     organization: string;
     date?: string;
@@ -50,7 +60,7 @@ export function AchievementsGallery({
   const entries: GalleryEntry[] = [
     ...achievements.map((a) => ({
       _id: a._id,
-      kind: "achievement" as const,
+      kind: a.kind ?? "award",
       title: a.title,
       subtitle: a.organization,
       date: a.date,
@@ -60,7 +70,7 @@ export function AchievementsGallery({
     })),
     ...certifications.map((c) => ({
       _id: c._id,
-      kind: "certification" as const,
+      kind: "certification" as EntryKind,
       title: c.name,
       subtitle: c.issuer,
       date: c.date,
@@ -75,33 +85,32 @@ export function AchievementsGallery({
   return (
     <section id="achievements" className="py-20 sm:py-28 border-t border-line">
       <div className="container-content">
-        <SectionHeading eyebrow="05 — Recognition" title={title} subtitle={subtitle} />
+        <Reveal>
+          <SectionHeading eyebrow="06 — Recognition" title={title} subtitle={subtitle} />
+        </Reveal>
 
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {entries.map((entry) => (
             <button
               key={`${entry.kind}-${entry._id}`}
               onClick={() => setActive(entry)}
-              className="focus-ring group text-left rounded-xl border border-line p-5 transition-colors hover:border-brass/50"
+              className="focus-ring group text-left rounded-xl border border-line p-5 transition-all duration-300 hover:-translate-y-1 hover:border-brass/50 hover:shadow-lg hover:shadow-brass/5"
             >
               <div className="mb-4 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-bg-alt">
                 {entry.image ? (
                   <Image
                     src={entry.image}
                     alt={entry.title}
-                    width={320}
-                    height={240}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    width={480}
+                    height={360}
+                    sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+                    className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
                   />
-                ) : entry.kind === "achievement" ? (
-                  <Award size={32} className="text-fg-muted/40" />
                 ) : (
-                  <BadgeCheck size={32} className="text-fg-muted/40" />
+                  <KindIcon kind={entry.kind} size={32} />
                 )}
               </div>
-              <p className="eyebrow mb-1">
-                {entry.kind === "achievement" ? "Award" : "Certification"}
-              </p>
+              <p className="eyebrow mb-1">{KIND_META[entry.kind].label}</p>
               <h3 className="font-display text-base font-medium text-fg">{entry.title}</h3>
               <p className="mt-1 text-sm text-fg-muted">{entry.subtitle}</p>
               {entry.date && <p className="mt-1 text-xs text-fg-muted/70">{entry.date}</p>}
@@ -118,7 +127,7 @@ export function AchievementsGallery({
           onClick={() => setActive(null)}
         >
           <div
-            className="relative max-w-lg w-full rounded-2xl bg-bg border border-line p-6"
+            className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-y-auto rounded-2xl border border-line bg-bg p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -129,30 +138,36 @@ export function AchievementsGallery({
               <X size={18} />
             </button>
 
-            <div className="mb-4 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-bg-alt">
+            <div className="relative mb-4 flex h-[55vh] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-bg-alt">
               {active.image ? (
                 <Image
                   src={active.image}
                   alt={active.title}
-                  width={480}
-                  height={360}
-                  className="h-full w-full object-contain"
+                  fill
+                  sizes="(min-width: 768px) 640px, 100vw"
+                  className="object-contain"
                 />
-              ) : active.kind === "achievement" ? (
-                <Award size={40} className="text-fg-muted/40" />
               ) : (
-                <BadgeCheck size={40} className="text-fg-muted/40" />
+                <KindIcon kind={active.kind} size={40} />
               )}
             </div>
 
-            <p className="eyebrow mb-1">
-              {active.kind === "achievement" ? "Award" : "Certification"}
-            </p>
+            <p className="eyebrow mb-1">{KIND_META[active.kind].label}</p>
             <h3 className="font-display text-xl font-medium text-fg">{active.title}</h3>
             <p className="mt-1 text-sm text-fg-muted">{active.subtitle}</p>
             {active.date && <p className="mt-1 text-xs text-fg-muted/70">{active.date}</p>}
             {active.description && (
               <p className="mt-3 text-sm text-fg-muted">{active.description}</p>
+            )}
+            {active.image && (
+              <a
+                href={active.image}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="focus-ring mt-4 mr-5 inline-flex items-center gap-1.5 text-sm text-brass hover:underline"
+              >
+                Open full size <Maximize2 size={14} />
+              </a>
             )}
             {active.url && (
               <a
@@ -169,4 +184,9 @@ export function AchievementsGallery({
       )}
     </section>
   );
+}
+
+function KindIcon({ kind, size }: { kind: EntryKind; size: number }) {
+  const Icon = KIND_META[kind].icon;
+  return <Icon size={size} className="text-fg-muted/40" />;
 }

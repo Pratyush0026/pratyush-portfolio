@@ -1,8 +1,10 @@
-"use client";
-
-import { motion } from "framer-motion";
+import Link from "next/link";
 import { ArrowUpRight, Github, Linkedin, Mail, type LucideIcon } from "lucide-react";
 import { LinkButton } from "@/components/ui/link-button";
+import { DayLog } from "@/components/sections/day-log";
+import { cn } from "@/lib/utils";
+
+const FOCUS_AREAS = ["Agentic AI", "LLM apps", "RAG", "MERN & MEAN"];
 
 const AVAILABILITY_DOT: Record<string, string> = {
   open: "bg-emerald-500",
@@ -10,7 +12,11 @@ const AVAILABILITY_DOT: Record<string, string> = {
   closed: "bg-red-500",
 };
 
-const PIPELINE = ["idea", "architecture", "development", "testing", "deployment", "monitoring"];
+const ICONS: Record<string, LucideIcon> = {
+  github: Github,
+  linkedin: Linkedin,
+  mail: Mail,
+};
 
 interface HeroProps {
   profile: {
@@ -19,80 +25,75 @@ interface HeroProps {
     positioningStatement: string;
     availability: string;
     availabilityMessage: string;
+    location: string;
     resumeUrl?: string;
   } | null;
+  currentRole?: string;
+  nowBuilding?: { title: string; slug: string };
   socialLinks: { platform: string; label: string; url: string; icon?: string }[];
 }
 
-const ICONS: Record<string, LucideIcon> = {
-  github: Github,
-  linkedin: Linkedin,
-  mail: Mail,
-};
+function delay(ms: number): React.CSSProperties {
+  return { animationDelay: `${ms}ms` };
+}
 
-export function Hero({ profile, socialLinks }: HeroProps) {
+export function Hero({ profile, currentRole, nowBuilding, socialLinks }: HeroProps) {
   const links = socialLinks.filter((s) => s.url);
-  const firstName = profile?.name?.split(" ")[0] ?? "there";
+  const words = (profile?.headline ?? "").split(" ");
 
   return (
-    <section className="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
-      <div className="container-content grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+    <section className="relative overflow-hidden pt-14 pb-20 sm:pt-20 sm:pb-28">
+      <div aria-hidden className="hero-grid pointer-events-none absolute inset-0" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-40 right-[-10%] h-[520px] w-[520px] animate-drift rounded-full bg-brass/20 blur-[120px]"
+      />
+
+      <div className="container-content relative grid gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div>
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5"
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${AVAILABILITY_DOT[profile?.availability ?? "open"]}`}
-            />
-            <span className="text-xs font-medium text-fg-muted">
-              {profile?.availabilityMessage ?? "Available for opportunities"}
-            </span>
-          </motion.div>
+          <p className="eyebrow mb-6 animate-fade-up">{FOCUS_AREAS.join(" · ")}</p>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.05 }}
-            className="font-display text-4xl font-medium leading-[1.08] tracking-tight text-fg sm:text-5xl lg:text-[3.4rem]"
-          >
-            Hi, I&apos;m {firstName}.
-            <br />
-            <span className="text-fg-muted">{profile?.headline}</span>
-          </motion.h1>
+          <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight text-fg sm:text-5xl lg:text-6xl">
+            {words.map((word, i) => {
+              const isLast = i === words.length - 1;
+              return (
+                <span key={`${word}-${i}`}>
+                  <span className="inline-block overflow-hidden pb-2 align-bottom">
+                    <span
+                      className={cn("inline-block animate-rise", isLast && "pr-2 italic text-brass")}
+                      style={delay(100 + i * 80)}
+                    >
+                      {word}
+                    </span>
+                  </span>{" "}
+                </span>
+              );
+            })}
+          </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.12 }}
-            className="mt-6 max-w-xl text-base text-fg-muted sm:text-lg"
+          <p
+            className="mt-6 max-w-xl animate-fade-up text-base leading-relaxed text-fg-muted sm:text-lg"
+            style={delay(450)}
           >
             {profile?.positioningStatement}
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.18 }}
-            className="mt-8 flex flex-wrap items-center gap-3"
-          >
+          <div className="mt-8 flex animate-fade-up flex-wrap items-center gap-3" style={delay(550)}>
             <LinkButton href="#projects" variant="primary">
-              View my work
+              See the work
             </LinkButton>
             <LinkButton href="#contact" variant="secondary">
               Let&apos;s talk
             </LinkButton>
             {profile?.resumeUrl && (
               <LinkButton href={profile.resumeUrl} target="_blank" variant="ghost">
-                Download resume <ArrowUpRight size={14} />
+                Resume <ArrowUpRight size={14} />
               </LinkButton>
             )}
-          </motion.div>
+          </div>
 
           {links.length > 0 && (
-            <div className="mt-8 flex items-center gap-4">
+            <div className="mt-8 flex animate-fade-up items-center gap-4" style={delay(700)}>
               {links.map((link) => {
                 const Icon = ICONS[link.icon ?? link.platform] ?? Mail;
                 return (
@@ -102,7 +103,7 @@ export function Hero({ profile, socialLinks }: HeroProps) {
                     target={link.platform === "email" ? undefined : "_blank"}
                     rel="noopener noreferrer"
                     aria-label={link.label}
-                    className="focus-ring text-fg-muted hover:text-brass transition-colors"
+                    className="focus-ring text-fg-muted transition-colors hover:text-brass"
                   >
                     <Icon size={18} />
                   </a>
@@ -112,49 +113,68 @@ export function Hero({ profile, socialLinks }: HeroProps) {
           )}
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="relative"
-        >
-          <div className="rounded-2xl border border-line bg-bg-alt p-5 font-mono text-xs shadow-sm">
-            <div className="flex items-center gap-1.5 pb-3 border-b border-line mb-4">
-              <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-              <span className="ml-2 text-fg-muted">build --pipeline</span>
-            </div>
-            <ul className="space-y-2.5">
-              {PIPELINE.map((stage, i) => (
-                <motion.li
-                  key={stage}
-                  initial={{ opacity: 0, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.4, delay: 0.4 + i * 0.12 }}
-                  className="flex items-center gap-2"
-                >
-                  <span className="text-brass">✓</span>
-                  <span className="text-fg-muted">{stage}</span>
-                  <span className="text-fg-muted/40">
-                    {"·".repeat(Math.max(2, 18 - stage.length))}
+        <div className="animate-fade-up space-y-4" style={delay(300)}>
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line text-sm">
+            {currentRole && <StatusItem label="Current" value={currentRole} wide />}
+            {profile?.location && <StatusItem label="Base" value={profile.location} />}
+            <StatusItem
+              label="Status"
+              value={
+                <span className="inline-flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span
+                      className={cn(
+                        "absolute inline-flex h-full w-full animate-ping rounded-full opacity-60",
+                        AVAILABILITY_DOT[profile?.availability ?? "open"]
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        "relative inline-flex h-2 w-2 rounded-full",
+                        AVAILABILITY_DOT[profile?.availability ?? "open"]
+                      )}
+                    />
                   </span>
-                  <span className="text-emerald-500">ok</span>
-                </motion.li>
-              ))}
-              <motion.li
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.2 }}
-                className="pt-2 text-fg"
-              >
-                <span className="text-brass">$</span> shipped_to_prod
-                <span className="ml-1 animate-blink">▍</span>
-              </motion.li>
-            </ul>
-          </div>
-        </motion.div>
+                  {profile?.availability === "closed" ? "Heads down" : "Open to work"}
+                </span>
+              }
+            />
+            {nowBuilding && (
+              <StatusItem
+                label="Now building"
+                wide
+                value={
+                  <Link
+                    href={`/projects/${nowBuilding.slug}`}
+                    className="focus-ring inline-flex items-center gap-1 hover:text-brass"
+                  >
+                    {nowBuilding.title} <ArrowUpRight size={13} />
+                  </Link>
+                }
+              />
+            )}
+          </dl>
+
+          <DayLog />
+        </div>
       </div>
     </section>
+  );
+}
+
+function StatusItem({
+  label,
+  value,
+  wide,
+}: {
+  label: string;
+  value: React.ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <div className={cn("bg-bg-alt px-4 py-3", wide && "col-span-2")}>
+      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-fg-muted">{label}</dt>
+      <dd className="mt-1 text-fg">{value}</dd>
+    </div>
   );
 }

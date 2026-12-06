@@ -9,6 +9,7 @@ export default async function EditAchievementPage({ params }: { params: { id: st
   await connectDB();
   const item = await Achievement.findById(params.id).lean<{
     _id: string;
+    kind?: "award" | "letter";
     title: string;
     organization: string;
     date?: string;
@@ -42,6 +43,13 @@ export default async function EditAchievementPage({ params }: { params: { id: st
             <label className={labelClass}>URL</label>
             <input name="url" defaultValue={item.url} className={inputClass} />
           </div>
+        </div>
+        <div>
+          <label className={labelClass}>Type</label>
+          <select name="kind" defaultValue={item.kind ?? "award"} className={inputClass}>
+            <option value="award">Award</option>
+            <option value="letter">Letter (recommendation, completion)</option>
+          </select>
         </div>
         <div>
           <label className={labelClass}>Description</label>

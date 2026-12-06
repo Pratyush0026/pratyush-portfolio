@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Send } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Reveal } from "@/components/ui/reveal";
 import { Button } from "@/components/ui/button";
 
 interface ContactProps {
@@ -11,25 +12,6 @@ interface ContactProps {
   subtitle?: string;
   email: string;
 }
-
-const SUCCESS_TOASTS = [
-  {
-    title: "Message Dispatched! 🚀",
-    description: "Your message just landed in Pratyush's inbox. Unlike unread newsletters, this one will actually get read!",
-  },
-  {
-    title: "Transmission Received! 📡",
-    description: "Message delivered! Pratyush has been alerted — expected reply time: faster than Next.js hot reload.",
-  },
-  {
-    title: "Signal Acquired! ⚡",
-    description: "Your message made it through the matrix! A real human (specifically Pratyush) will get back to you shortly.",
-  },
-  {
-    title: "Bypassed Spam Filters! ✉️",
-    description: "Success! Your message avoided spam filter purgatory. Stay tuned for a swift response.",
-  },
-];
 
 export function Contact({ title, subtitle, email }: ContactProps) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -41,9 +23,7 @@ export function Contact({ title, subtitle, email }: ContactProps) {
     setStatus("loading");
     setErrors({});
 
-    const toastId = toast.loading("Encrypting bytes & bypassing spam filters...", {
-      description: "Connecting directly to Pratyush's terminal...",
-    });
+    const toastId = toast.loading("Sending your message…");
 
     const form = new FormData(formEl);
     const payload = {
@@ -64,27 +44,26 @@ export function Contact({ title, subtitle, email }: ContactProps) {
       if (!res.ok) {
         if (data?.fieldErrors) setErrors(data.fieldErrors);
         setStatus("error");
-        toast.error("Hold up! 🛑", {
+        toast.error("Message not sent", {
           id: toastId,
-          description: data?.message || "Check the fields above. Help the server help you!",
+          description: data?.message || "Please check the highlighted fields and try again.",
         });
         return;
       }
 
       setStatus("success");
-      const randomToast = SUCCESS_TOASTS[Math.floor(Math.random() * SUCCESS_TOASTS.length)];
-      toast.success(randomToast.title, {
+      toast.success("Message sent", {
         id: toastId,
-        description: randomToast.description,
+        description: "Thanks for reaching out. I read every message and will reply soon.",
         duration: 6000,
       });
       formEl.reset();
     } catch (err) {
       console.error("[contact] submit error:", err);
       setStatus("error");
-      toast.error("Packet Dropped! ⚠️", {
+      toast.error("Something went wrong", {
         id: toastId,
-        description: "Even enterprise APIs hit hiccups sometimes. Double-check your connection and give it another spin!",
+        description: `Please try again, or email me directly at ${email}.`,
       });
     }
   }
@@ -92,15 +71,15 @@ export function Contact({ title, subtitle, email }: ContactProps) {
   return (
     <section id="contact" className="py-20 sm:py-28 border-t border-line">
       <div className="container-content grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-        <div>
-          <SectionHeading eyebrow="07 — Contact" title={title} subtitle={subtitle} />
+        <Reveal>
+          <SectionHeading eyebrow="08 — Contact" title={title} subtitle={subtitle} />
           <a
             href={`mailto:${email}`}
             className="focus-ring mt-6 inline-block font-mono text-sm text-brass hover:underline"
           >
             {email}
           </a>
-        </div>
+        </Reveal>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">

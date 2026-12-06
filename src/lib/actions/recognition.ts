@@ -52,6 +52,7 @@ export async function upsertAchievement(id: string | null, formData: FormData) {
   await connectDB();
 
   const parsed = achievementSchema.parse({
+    kind: formData.get("kind") || undefined,
     title: formData.get("title"),
     organization: formData.get("organization"),
     date: formData.get("date") || undefined,

@@ -95,6 +95,7 @@ export const certificationSchema = z.object({
 });
 
 export const achievementSchema = z.object({
+  kind: z.enum(["award", "letter"]).default("award"),
   title: z.string().min(1),
   organization: z.string().min(1),
   date: z.string().optional(),

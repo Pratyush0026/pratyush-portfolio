@@ -11,10 +11,12 @@ import SiteSettings, { type ISiteSection } from "@/models/SiteSettings";
 import { serialize } from "@/lib/utils";
 
 import { Hero } from "@/components/sections/hero";
+import { ShippedMarquee } from "@/components/sections/shipped-marquee";
 import { Metrics } from "@/components/sections/metrics";
 import { About } from "@/components/sections/about";
 import { Experience as ExperienceSection } from "@/components/sections/experience";
 import { Projects } from "@/components/sections/projects";
+import { Approach } from "@/components/sections/approach";
 import { Skills } from "@/components/sections/skills";
 import { Education as EducationSection } from "@/components/sections/education";
 import { AchievementsGallery } from "@/components/sections/achievements-gallery";
@@ -86,6 +88,7 @@ export default async function HomePage() {
 
   const p = profile as unknown as {
     name: string;
+    profileImage?: string;
     headline: string;
     positioningStatement: string;
     availability: string;
@@ -100,23 +103,46 @@ export default async function HomePage() {
     metrics: { label: string; value: string }[];
   };
 
+  const jobs = experience as unknown as { role: string; company: string; current: boolean }[];
+  const currentJob = jobs.find((job) => job.current);
+  const currentRole = currentJob ? `${currentJob.role}, ${currentJob.company}` : undefined;
+
+  const building = (projects as unknown as { title: string; slug: string; status: string }[]).find(
+    (project) => project.status === "in-progress"
+  );
+  const nowBuilding = building ? { title: building.title, slug: building.slug } : undefined;
+
   return (
     <>
-      {isEnabled("hero") && <Hero profile={p} socialLinks={socialLinks as never} />}
+      {isEnabled("hero") && (
+        <Hero
+          profile={p}
+          currentRole={currentRole}
+          nowBuilding={nowBuilding}
+          socialLinks={socialLinks as never}
+        />
+      )}
+      {isEnabled("shipped") && <ShippedMarquee />}
       {isEnabled("metrics") && <Metrics metrics={p.metrics} />}
       {isEnabled("about") && <About profile={p} title={sectionTitle("about", "About")} />}
+      {isEnabled("projects") && (
+        <Projects
+          projects={projects as never}
+          title={sectionTitle("projects", "Selected work.")}
+          subtitle={sectionSubtitle("projects")}
+        />
+      )}
+      {isEnabled("approach") && (
+        <Approach
+          title={sectionTitle("approach", "Models propose. Code decides.")}
+          subtitle={sectionSubtitle("approach")}
+        />
+      )}
       {isEnabled("experience") && (
         <ExperienceSection
           items={experience as never}
           title={sectionTitle("experience", "Experience")}
           subtitle={sectionSubtitle("experience")}
-        />
-      )}
-      {isEnabled("projects") && (
-        <Projects
-          projects={projects as never}
-          title={sectionTitle("projects", "Projects")}
-          subtitle={sectionSubtitle("projects")}
         />
       )}
       {isEnabled("skills") && (
@@ -126,9 +152,6 @@ export default async function HomePage() {
           subtitle={sectionSubtitle("skills")}
         />
       )}
-      {isEnabled("education") && (
-        <EducationSection items={education as never} title={sectionTitle("education", "Education")} />
-      )}
       {isEnabled("achievements") && (
         <AchievementsGallery
           achievements={achievements as never}
@@ -136,6 +159,9 @@ export default async function HomePage() {
           title={sectionTitle("achievements", "Achievements & Certifications")}
           subtitle={sectionSubtitle("achievements")}
         />
+      )}
+      {isEnabled("education") && (
+        <EducationSection items={education as never} title={sectionTitle("education", "Education")} />
       )}
       {isEnabled("contact") && (
         <Contact

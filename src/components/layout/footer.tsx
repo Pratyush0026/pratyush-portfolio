@@ -24,8 +24,11 @@ export function Footer({ profile, socialLinks }: FooterProps) {
         <div>
           <p className="font-display text-lg font-medium">{profile?.name ?? "Portfolio"}</p>
           <p className="mt-1 max-w-sm text-sm text-fg-muted">
-            Full-stack developer building enterprise portals and secure products with the MERN
-            stack and Next.js.
+            Full-stack AI engineer across MERN and MEAN. LLM products, agentic workflows and the
+            enterprise systems they plug into.
+          </p>
+          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            AI · Full stack · Product · Shipping
           </p>
         </div>
 

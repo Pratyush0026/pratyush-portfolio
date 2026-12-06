@@ -1,4 +1,5 @@
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Reveal } from "@/components/ui/reveal";
 import { Tag } from "@/components/ui/link-button";
 import { formatDateRange } from "@/lib/utils";
 
@@ -28,11 +29,13 @@ export function Experience({ items, title, subtitle }: ExperienceProps) {
   return (
     <section id="experience" className="py-20 sm:py-28 border-t border-line">
       <div className="container-content">
-        <SectionHeading eyebrow="02 — Experience" title={title} subtitle={subtitle} />
+        <Reveal>
+          <SectionHeading eyebrow="04 — Experience" title={title} subtitle={subtitle} />
+        </Reveal>
 
         <div className="mt-14 space-y-10">
           {items.map((item) => (
-            <div
+            <Reveal
               key={item._id}
               className="grid gap-4 border-b border-line pb-10 last:border-none lg:grid-cols-[220px_1fr]"
             >
@@ -68,7 +71,7 @@ export function Experience({ items, title, subtitle }: ExperienceProps) {
                   </div>
                 )}
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

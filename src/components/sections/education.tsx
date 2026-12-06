@@ -1,4 +1,5 @@
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Reveal } from "@/components/ui/reveal";
 import { formatDateRange } from "@/lib/utils";
 
 interface EducationItem {
@@ -25,11 +26,13 @@ export function Education({ items, title, subtitle }: EducationProps) {
   return (
     <section id="education" className="py-20 sm:py-28 border-t border-line">
       <div className="container-content">
-        <SectionHeading eyebrow="04 — Education" title={title} subtitle={subtitle} />
+        <Reveal>
+          <SectionHeading eyebrow="07 — Education" title={title} subtitle={subtitle} />
+        </Reveal>
 
         <div className="mt-14 grid gap-6 sm:grid-cols-3">
           {items.map((item) => (
-            <div key={item._id} className="rounded-xl border border-line p-5">
+            <Reveal key={item._id} className="rounded-xl border border-line p-5">
               <p className="font-mono text-xs text-fg-muted">
                 {formatDateRange(item.startDate, item.endDate)}
               </p>
@@ -45,7 +48,7 @@ export function Education({ items, title, subtitle }: EducationProps) {
               {item.description && (
                 <p className="mt-3 text-sm text-fg-muted">{item.description}</p>
               )}
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Reveal } from "@/components/ui/reveal";
 import { cn } from "@/lib/utils";
 
 interface SkillItem {
@@ -26,18 +27,20 @@ export function Skills({ items, title, subtitle }: SkillsProps) {
   return (
     <section id="skills" className="py-20 sm:py-28 border-t border-line">
       <div className="container-content">
-        <SectionHeading eyebrow="03 — Skills" title={title} subtitle={subtitle} />
+        <Reveal>
+          <SectionHeading eyebrow="05 — Skills" title={title} subtitle={subtitle} />
+        </Reveal>
 
         <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {Object.entries(grouped).map(([category, skills]) => (
-            <div key={category}>
+            <Reveal key={category}>
               <p className="eyebrow mb-4">{category}</p>
               <div className="flex flex-wrap gap-2">
                 {skills.map((skill) => (
                   <span
                     key={skill._id}
                     className={cn(
-                      "inline-flex items-center rounded-full border px-3 py-1.5 text-sm transition-colors",
+                      "inline-flex items-center rounded-full border px-3 py-1.5 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brass/60 hover:text-fg",
                       skill.featured
                         ? "border-brass/40 bg-brass/10 text-fg"
                         : "border-line text-fg-muted"
@@ -47,7 +50,7 @@ export function Skills({ items, title, subtitle }: SkillsProps) {
                   </span>
                 ))}
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>
